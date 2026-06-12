@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Officer Dashboard - Zenith Bank</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        header {
+            background-color: #1a3a5c;
+            color: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            font-size: 14px;
+            margin-top: 5px;
+            opacity: 0.9;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background-color: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .panel h2 {
+            font-size: 20px;
+            color: #1a3a5c;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #1a3a5c;
+            padding-bottom: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #1a3a5c;
+            box-shadow: 0 0 0 3px rgba(26, 58, 92, 0.1);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+            margin: 15px 0;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #1a3a5c;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #1a3a5c;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .slider-value {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .slider-display {
+            font-weight: 600;
+            color: #1a3a5c;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: #1a3a5c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            background-color: #0f2438;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        #resetBtn:hover {
+            background-color: #5a6268;
+        }
+
+        #exportBtn:hover {
+            background-color: #218838;
+        }
+
+        .result-container {
+            display: none;
+        }
+
+        .result-container.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .decision-badge {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .decision-badge.approved {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .decision-badge.rejected {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .decision-details {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            border-left: 4px solid #1a3a5c;
+        }
+
+        .decision-details p {
+            margin: 8px 0;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .decision-details strong {
+            color: #1a3a5c;
+        }
+
+        .interest-rate {
+            font-size: 18px;
+            color: #155724;
+            font-weight: 700;
+        }
+
+        .rejection-reason {
+            font-size: 15px;
+            color: #721c24;
+            font-weight: 600;
+        }
+
+        .timestamp {
+            font-size: 12px;
+            color: #999;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        .history-section {
+            grid-column: 1 / -1;
+            margin-top: 20px;
+        }
+
+        .history-section h2 {
+            font-size: 20px;
+            color: #1a3a5c;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #1a3a5c;
+            padding-bottom: 12px;
+        }
+
+        table {
+            width: 100%;
+            background-color: white;
+            border-collapse: collapse;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        thead {
+            background-color: #f0f0f0;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #1a3a5c;
+            font-size: 14px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+            color: #555;
+        }
+
+        tbody tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .badge.approved {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .badge.rejected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+
+            header {
+                padding: 15px 20px;
+            }
+
+            header h1 {
+                font-size: 24px;
+            }
+        }
+
+        .required {
+            color: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Loan Officer Dashboard</h1>
+        <p>Zenith Bank - Personal Lending Platform</p>
+    </header>
+
+    <div class="container">
+        <!-- Left Panel: Application Form -->
+        <div class="panel">
+            <h2>Loan Application Form</h2>
+            <form id="applicationForm">
+                <div class="form-group">
+                    <label for="applicantId">Applicant ID <span class="required">*</span></label>
+                    <input type="text" id="applicantId" name="applicantId" required placeholder="e.g., APP123456">
+                </div>
+
+                <div class="form-group">
+                    <label for="requestedAmount">Requested Amount (Rs.) <span class="required">*</span></label>
+                    <input type="number" id="requestedAmount" name="requestedAmount" min="10000" max="5000000" required placeholder="Min: Rs.10,000 | Max: Rs.50,00,000">
+                </div>
+
+                <div class="form-group">
+                    <label for="creditScore">Credit Score <span class="required">*</span></label>
+                    <div class="slider-value">
+                        <span>300</span>
+                        <span class="slider-display" id="creditScoreDisplay">650</span>
+                        <span>900</span>
+                    </div>
+                    <input type="range" id="creditScore" name="creditScore" min="300" max="900" value="650">
+                </div>
+
+                <div class="form-group">
+                    <label for="annualIncome">Annual Income (Rs.)</label>
+                    <input type="number" id="annualIncome" name="annualIncome" min="0" placeholder="e.g., 500000">
+                </div>
+
+                <div class="form-group">
+                    <label for="employmentStatus">Employment Status</label>
+                    <select id="employmentStatus" name="employmentStatus">
+                        <option value="">-- Select --</option>
+                        <option value="SALARIED">Salaried</option>
+                        <option value="SELF_EMPLOYED">Self-Employed</option>
+                        <option value="UNEMPLOYED">Unemployed</option>
+                        <option value="RETIRED">Retired</option>
+                    </select>
+                </div>
+
+                <button type="submit">Evaluate Application</button>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+                    <button type="button" id="resetBtn" style="background-color: #6c757d;">Reset</button>
+                    <button type="button" id="exportBtn" style="background-color: #28a745; display: none;">Export Decision</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Right Panel: Decision Result -->
+        <div class="panel">
+            <h2>Decision Result</h2>
+            <div class="result-container" id="resultContainer">
+                <div id="decisionBadge" class="decision-badge"></div>
+                <div class="decision-details">
+                    <p><strong>Applicant ID:</strong> <span id="resultApplicantId"></span></p>
+                    <p><strong>Amount Requested:</strong> Rs.<span id="resultAmount"></span></p>
+                    <p><strong>Credit Score:</strong> <span id="resultScore"></span></p>
+                    <div id="approvalDetails"></div>
+                </div>
+                <div class="timestamp" id="resultTimestamp"></div>
+            </div>
+            <div class="empty-state" id="emptyState">
+                <p>Submit an application to see the decision result</p>
+            </div>
+        </div>
+
+        <!-- History Table -->
+        <div class="panel history-section">
+            <h2>Evaluation History (Last 5)</h2>
+            <table id="historyTable">
+                <thead>
+                    <tr>
+                        <th>Applicant ID</th>
+                        <th>Amount (Rs.)</th>
+                        <th>Credit Score</th>
+                        <th>Decision</th>
+                        <th>Interest Rate</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody">
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 30px; color: #999;">No evaluations yet</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        let evaluationHistory = [];
+        const MAX_HISTORY = 5;
+
+        // DOM Elements
+        const form = document.getElementById('applicationForm');
+        const creditScoreInput = document.getElementById('creditScore');
+        const creditScoreDisplay = document.getElementById('creditScoreDisplay');
+        const resultContainer = document.getElementById('resultContainer');
+        const emptyState = document.getElementById('emptyState');
+        const historyBody = document.getElementById('historyBody');
+        const resetBtn = document.getElementById('resetBtn');
+        const exportBtn = document.getElementById('exportBtn');
+
+        // Track most recent evaluation
+        let mostRecentEvaluation = null;
+
+        // Update credit score display when slider changes
+        creditScoreInput.addEventListener('input', function() {
+            creditScoreDisplay.textContent = this.value;
+        });
+
+        // Form submission handler
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Get form values
+            const applicantId = document.getElementById('applicantId').value.trim();
+            const requestedAmount = parseInt(document.getElementById('requestedAmount').value);
+            const creditScore = parseInt(document.getElementById('creditScore').value);
+            const annualIncome = document.getElementById('annualIncome').value;
+            const employmentStatus = document.getElementById('employmentStatus').value;
+
+            // Validate form
+            if (!applicantId || !requestedAmount || creditScore === null) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            // Decision logic
+            let decision, interestRate, reason;
+
+            if (creditScore < 600) {
+                decision = 'REJECTED';
+                reason = 'Credit score must be at least 600 for approval.';
+                interestRate = null;
+            } else if (creditScore >= 600 && creditScore <= 749) {
+                decision = 'APPROVED';
+                interestRate = 12;
+                reason = null;
+            } else if (creditScore >= 750) {
+                decision = 'APPROVED';
+                interestRate = 7.5;
+                reason = null;
+            }
+
+            // Create evaluation object
+            const evaluation = {
+                id: Date.now(),
+                applicantId,
+                requestedAmount,
+                creditScore,
+                annualIncome,
+                employmentStatus,
+                decision,
+                interestRate,
+                reason,
+                timestamp: new Date().toLocaleString()
+            };
+
+            // Add to history
+            evaluationHistory.unshift(evaluation);
+            if (evaluationHistory.length > MAX_HISTORY) {
+                evaluationHistory.pop();
+            }
+
+            // Display result
+            displayResult(evaluation);
+
+            // Update history table
+            updateHistoryTable();
+
+            // Reset form
+            form.reset();
+            creditScoreDisplay.textContent = '650';
+            creditScoreInput.value = '650';
+        });
+
+        function displayResult(evaluation) {
+            const { applicantId, requestedAmount, creditScore, decision, interestRate, reason, timestamp } = evaluation;
+
+            // Track most recent evaluation
+            mostRecentEvaluation = evaluation;
+            exportBtn.style.display = 'block';
+
+            // Show result container
+            emptyState.style.display = 'none';
+            resultContainer.classList.add('show');
+
+            // Set decision badge
+            const badge = document.getElementById('decisionBadge');
+            badge.textContent = decision;
+            badge.className = `decision-badge ${decision === 'APPROVED' ? 'approved' : 'rejected'}`;
+
+            // Set result details
+            document.getElementById('resultApplicantId').textContent = applicantId;
+            document.getElementById('resultAmount').textContent = requestedAmount.toLocaleString();
+            document.getElementById('resultScore').textContent = creditScore;
+
+            // Set approval/rejection details
+            const approvalDetails = document.getElementById('approvalDetails');
+            if (decision === 'APPROVED') {
+                approvalDetails.innerHTML = `
+                    <p><strong>Interest Rate:</strong> <span class="interest-rate">${interestRate}% p.a.</span></p>
+                `;
+            } else {
+                approvalDetails.innerHTML = `
+                    <p><strong>Reason:</strong> <span class="rejection-reason">${reason}</span></p>
+                `;
+            }
+
+            // Set timestamp
+            document.getElementById('resultTimestamp').textContent = `Evaluated on: ${timestamp}`;
+        }
+
+        function updateHistoryTable() {
+            if (evaluationHistory.length === 0) {
+                historyBody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 30px; color: #999;">No evaluations yet</td></tr>';
+                return;
+            }
+
+            historyBody.innerHTML = evaluationHistory.map(eval => `
+                <tr>
+                    <td>${eval.applicantId}</td>
+                    <td>${eval.requestedAmount.toLocaleString()}</td>
+                    <td>${eval.creditScore}</td>
+                    <td>
+                        <span class="badge ${eval.decision === 'APPROVED' ? 'approved' : 'rejected'}">
+                            ${eval.decision}
+                        </span>
+                    </td>
+                    <td>${eval.interestRate ? eval.interestRate + '%' : '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Format number inputs
+        document.getElementById('requestedAmount').addEventListener('change', function() {
+            if (this.value) {
+                this.value = parseInt(this.value);
+            }
+        });
+
+        document.getElementById('annualIncome').addEventListener('change', function() {
+            if (this.value) {
+                this.value = parseInt(this.value);
+            }
+        });
+
+        // Reset button handler
+        resetBtn.addEventListener('click', function() {
+            // Clear form
+            form.reset();
+            creditScoreDisplay.textContent = '650';
+            creditScoreInput.value = '650';
+
+            // Clear history
+            evaluationHistory = [];
+            updateHistoryTable();
+
+            // Hide result
+            resultContainer.classList.remove('show');
+            emptyState.style.display = 'block';
+            exportBtn.style.display = 'none';
+            mostRecentEvaluation = null;
+        });
+
+        // Export button handler
+        exportBtn.addEventListener('click', function() {
+            if (!mostRecentEvaluation) {
+                alert('No decision to export');
+                return;
+            }
+
+            openPrintableSummary(mostRecentEvaluation);
+        });
+
+        // Generate print-friendly summary
+        function openPrintableSummary(evaluation) {
+            const {
+                applicantId,
+                requestedAmount,
+                creditScore,
+                annualIncome,
+                employmentStatus,
+                decision,
+                interestRate,
+                reason,
+                timestamp
+            } = evaluation;
+
+            const summaryHTML = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Application Decision - ${applicantId}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 40px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        header {
+            border-bottom: 3px solid #1a3a5c;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #1a3a5c;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .decision-box {
+            padding: 20px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .decision-box.approved {
+            background-color: #d4edda;
+            border: 2px solid #155724;
+        }
+
+        .decision-box.rejected {
+            background-color: #f8d7da;
+            border: 2px solid #721c24;
+        }
+
+        .decision-text {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .decision-box.approved .decision-text {
+            color: #155724;
+        }
+
+        .decision-box.rejected .decision-text {
+            color: #721c24;
+        }
+
+        .decision-detail {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            background-color: #f0f0f0;
+            padding: 12px 15px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a3a5c;
+            border-left: 4px solid #1a3a5c;
+            margin-bottom: 15px;
+        }
+
+        .field-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .field {
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .field-label {
+            font-weight: 600;
+            color: #333;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .field-value {
+            font-size: 16px;
+            color: #1a3a5c;
+            font-weight: 500;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .interest-rate {
+            font-size: 20px;
+            color: #155724;
+            font-weight: 700;
+        }
+
+        .rejection-reason {
+            font-size: 16px;
+            color: #721c24;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        .footer {
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+            margin-top: 30px;
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+                background-color: transparent;
+            }
+
+            .container {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+            }
+
+            .no-print {
+                display: none;
+            }
+        }
+
+        .print-button {
+            background-color: #1a3a5c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .print-button:hover {
+            background-color: #0f2438;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Loan Application Decision Summary</h1>
+            <p>Zenith Bank - Personal Lending Platform</p>
+        </header>
+
+        <button class="print-button no-print" onclick="window.print()">Print Summary</button>
+
+        <div class="decision-box ${decision === 'APPROVED' ? 'approved' : 'rejected'}">
+            <div class="decision-text">${decision}</div>
+            <div class="decision-detail">
+                ${decision === 'APPROVED'
+                    ? 'Interest Rate: <span class="interest-rate">' + interestRate + '% p.a.</span>'
+                    : '<span class="rejection-reason">' + reason + '</span>'
+                }
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Applicant Information</div>
+            <div class="field-group">
+                <div class="field">
+                    <div class="field-label">Applicant ID</div>
+                    <div class="field-value">${applicantId}</div>
+                </div>
+                <div class="field">
+                    <div class="field-label">Employment Status</div>
+                    <div class="field-value">${employmentStatus || 'Not Specified'}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Loan Application Details</div>
+            <div class="field-group">
+                <div class="field">
+                    <div class="field-label">Requested Amount</div>
+                    <div class="field-value">Rs. ${requestedAmount.toLocaleString()}</div>
+                </div>
+                <div class="field">
+                    <div class="field-label">Credit Score</div>
+                    <div class="field-value">${creditScore} / 900</div>
+                </div>
+                <div class="field">
+                    <div class="field-label">Annual Income</div>
+                    <div class="field-value">${annualIncome ? 'Rs. ' + parseInt(annualIncome).toLocaleString() : 'Not Provided'}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Decision Details</div>
+            <div class="field-group">
+                <div class="field full-width">
+                    <div class="field-label">Evaluated On</div>
+                    <div class="field-value">${timestamp}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>This document is generated automatically by the Zenith Bank Loan Officer Dashboard.</p>
+            <p>For official records, please verify with the loan processing system.</p>
+        </div>
+    </div>
+</body>
+</html>
+            `;
+
+            // Open in new tab
+            const newWindow = window.open('', '_blank');
+            newWindow.document.write(summaryHTML);
+            newWindow.document.close();
+        }
+    </script>
+</body>
+</html>
+

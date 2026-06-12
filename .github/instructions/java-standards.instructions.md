@@ -13,7 +13,7 @@ applyTo: "**/*.java"
 - Constructor injection for all Spring beans — NEVER field injection.
 - Use `@Validated` on controller classes when request body validation is required.
 
-## Logging
+## Logging61    
 - SLF4J only.
 - Logger field declaration: `private static final Logger log = LoggerFactory.getLogger(ClassName.class);`
 - Service method entry: `log.info("Processing loan application for applicant: {}", applicantId);`
