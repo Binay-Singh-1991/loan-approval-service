@@ -7,7 +7,7 @@ public class ServletInitializer extends SpringBootServletInitializer {
 
 	@Override
 	protected SpringApplicationBuilder configure(SpringApplicationBuilder application) {
-		return application.sources(LoanApprovalServiceApplication.class);
+		return application.sources(LoanApprovalApplication.class);
 	}
 
 }
